@@ -367,7 +367,7 @@ File.
   (160 KB); with 2 MB a 1 MB document stays in RAM whole.
 - **Speed at 8 MHz** (the gate's 140,000-character document, 162 KB of
   text, at 512 KB): Page Down 0.82 s (0.98 at
-  most), its first screen 2.4 s after Open and all of it in 10.2 s
+  most), its first screen 1.3 s after Open (W74) and all of it in 10.2 s
   (stage 2: 9.6 s before anything showed), a search through all of it
   1.7 s, Replace all of 624 words 26 s, saving 0.9 s.
 - **Typing at 8 MHz** (512 KB; from the key to its character and the

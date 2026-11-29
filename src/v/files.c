@@ -68,7 +68,7 @@ static void fresh(void)
 }
 
 /* a step, the first one: the first screen's worth (DECISIONS W30) */
-#define LD_FIRST 24576UL
+#define LD_FIRST 8192UL
 #define LD_STEP  65536UL
 
 static void ld_fail(unsigned char e)
