@@ -32,7 +32,7 @@ ALLOW = {
              '_tb_about', '_tb_cmd', '_tb_key', '_tb_ntempl', '_tb_pbreak', '_tb_start', '_tb_stempl',
              '_tb_tinsert', '_ai_go', '_t_sbpress', '_t_sbdrag'},   # (W73: the scroll bar's press, the thumb)
     'pgpanel.o': {'_pg_loaddef', '_pg_export', '_pg_field', '_sp_unload'},
-    'files.o': {'_sp_unload', '_ox_up', '_ox_down'},
+    'files.o': {'_sp_unload', '_ox_up', '_ox_down', '_w_commit'},   # (w_commit: commit.s, overlay 13, through callb)
     'oxnote.o': {'_ox_down'},   # (W66: callb, its own bank given back)
     'spload.o': {'_ai_cmd'},    # (W68: callb, overlay 31 loaded first)
     'tools.o': {'_m_item', '_tb_mtext'},   # (the lists' routine: the kernel calls it in appBank, overlay 1)

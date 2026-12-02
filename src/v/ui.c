@@ -703,6 +703,7 @@ static void tick(void)
     play_lf = 0;                        /* (the gate: the main loop ran) */
 #endif
     dlg_keep();                         /* (back from being put aside: the banks again) */
+    appUnsaved = doc_modified ? 0x80 : 0;   /* (Veranda V381: the desktop's Shut down asks) */
     if (dragging)
         drag();
     asm("sei");

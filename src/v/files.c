@@ -4,8 +4,15 @@
    characters; ".cwr" added when the name has no extension), in the
    format of docs/FORMAT.md (format.c). Open takes a Veranda Write
    document, or any other file as plain text (format.c's fmt_text).
-   Saving writes ~CWRITE.TMP, then the old file goes and the new one takes
-   its name, so a failed write leaves the old one there. Nothing stays
+   Saving writes ~CWRITE.TMP, then Veranda's vr_commit (vrsave.h, its
+   V640; commit.s, overlay 13) gives it the document's name: the old file
+   renamed ~BAK.TMP first and deleted only after, so a failed write or
+   rename leaves the old one there (before, the old file was deleted
+   first, and a name long enough to cut the card's rename command lost
+   it). When the rename does not happen the new file keeps its temporary
+   name and the pager reads the text back from it: tmpname's last letter
+   is then changed (~CWRITE.TM2, then ~CWRITE.TMP again), so the next save
+   never writes over the file the text is read from. Nothing stays
    open between commands (the switcher puts aside a program with no
    streams open: Veranda's DECISIONS V83).
 
@@ -26,7 +33,9 @@
 #pragma code-name ("OVERLAY2")
 #pragma rodata-name ("OVL2RO")         /* (its strings: copied before the kernel sees them) */
 
-static char tmpname[] = "~CWRITE.TMP";   /* (main RAM: the kernel reads it) */
+char tmpname[] = "~CWRITE.TMP";          /* (main RAM: the kernel reads it; the next save's) */
+unsigned char w_srct;                   /* (commit.s) 1: the pager reads tmpname's other spelling */
+void w_commit(void);                    /* (commit.s, overlay 13: vr_commit, its error in t_arg) */
 static char nm[68];                     /* the file being opened */
 static unsigned char fh, ferr;
 unsigned char ld_shown;                 /* (the test build: the first screen after an open to time) */
@@ -133,6 +142,7 @@ static unsigned char load(const char *name)
     fh = FOpen(nm, 'r');
     view_cursor(0);
     sw_doc(nm);                         /* (the text read back from it: the pager) */
+    w_srct = 0;                         /* (V640: not a temporary file of a save) */
     lay_busy = busy_ptr;                /* (main RAM: layfix.c calls it from overlay 4) */
     fmt_cursor = 0;
     if (kind == 4)
@@ -247,16 +257,14 @@ static unsigned char save(void)
         message("The document could not be written", why);
         return 1;
     }
-    FDelete(docname);
-    if (FRename((char *)tmpname, docname)) {
-        sw_doc(tmpname);                /* (the text is that file's now) */
-        sw_saved(fmt_toff);
-        message("Saved as ~CWRITE.TMP: cannot rename it to", docname);
+    callb(bank13, w_commit);
+    sw_doc(t_arg ? tmpname : docname);  /* (the text is that file's now: what the pager reads back from) */
+    sw_saved(fmt_toff);
+    if (t_arg) {
+        message("Not saved: the document is in", tmpname);
+        tmpname[10] ^= 'P' ^ '2';       /* (the next save's: not the pager's file) */
         return 1;
     }
-    /* the text is the new file's: what the pager reads back from */
-    sw_doc(docname);
-    sw_saved(fmt_toff);
     doc_modified = 0;
     set_status("Saved");
     title();
@@ -288,6 +296,7 @@ void f_new(void)
 {
     if (!ask_discard())
         return;
+    w_srct = 0;
     doc_new();
     docname[0] = docname[1] = 0;
     fresh();

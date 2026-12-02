@@ -277,16 +277,23 @@ static void FASTCALL request(unsigned char k)
 {
     static unsigned char h, e;
     static pos_t lo, hi;
-    /* Veranda Ask, in /VERANDA/APPS (or where the applications are) */
-    strcpy(outp, vr_cd(VR_APPS));
+    /* Veranda Ask, in /VERANDA/APPS/AI (Veranda's V490, the category
+       folders), else where the applications are (a card before V490).
+       Not the SDK's vr_app: it would go into main RAM, this overlay's
+       two tries do not */
     strcpy(PATH, "Veranda Ask.cvt");
-    h = FOpen(PATH, 'r');
+    strcpy(outp, VR_APPSDIR "/AI");
+    h = ChDir(outp) ? 0 : FOpen(PATH, 'r');
+    if (h < 2) {
+        strcpy(outp, vr_cd(VR_APPS));
+        h = FOpen(PATH, 'r');
+    }
     if (h >= 2)
         FClose(h);
     vr_cdback();
     if (h < 2) {
         log("NO ASK");
-        say("AI help needs Veranda Ask, which comes with Veranda", "(/VERANDA/APPS): it was not found.");
+        say("AI help needs Veranda Ask, which comes with Veranda", "(/VERANDA/APPS/AI): it was not found.");
         return;
     }
     /* (W70) an earlier request still open (Veranda Ask came back without
