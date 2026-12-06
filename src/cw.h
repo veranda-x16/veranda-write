@@ -563,6 +563,14 @@ extern unsigned char fl_bold, fl_a, fl_d;
 #define NW 192
 #define CSLOT(c) ((c) < 0x7F ? (c) - 32 : (c) >= 0xA0 ? (c) - 64 : '?' - 32)
 #define CHW(c) (fl_w[CSLOT(c)] + fl_bold)
+/* (W75, Veranda V691) the italic correction: where an italic run (the
+   style fl_style set last) gives way to an upright one (n) after a
+   character of the line, the pixels added before it: render.s leans
+   italic rows right by up to (baseline + 2) / 2, and the next upright
+   character was drawn into the last italic one ("there!" read "there").
+   From the style's size alone, so the layout (layfix.c), the drawing
+   (view.c, tbview.c) and the cursor (vwalk.c, tbview.c) add the same */
+unsigned char FASTCALL fl_ic(unsigned char n);
 
 /*---------------------------------------------------------------
   format.c: the file (docs/FORMAT.md)

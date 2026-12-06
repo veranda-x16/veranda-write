@@ -128,8 +128,11 @@ static void swalk(void)
             if (IS_KIND(c)) {
                 if (i + 3 > k)
                     break;
-                if (c == K_CS)
+                if (c == K_CS) {
+                    if (x != xs)
+                        x += fl_ic(lb[i + 1]);   /* (W75) */
                     style(lb[i + 1]);
+                }
                 i += 3;
                 continue;
             }

@@ -128,10 +128,18 @@ void fl_flush(void)
     memset(known, 0, sizeof known);
 }
 
+static unsigned char fl_cur;
+
+unsigned char FASTCALL fl_ic(unsigned char n)
+{
+    return sty[fl_cur].flags & ~sty[n].flags & SF_ITALIC ? sty[fl_cur].size >> 2 : 0;
+}
+
 void FASTCALL fl_style(unsigned char s)
 {
     struct cstyle *c = &sty[s];
     unsigned char i;
+    fl_cur = s;
     if (!known[s]) {
         for (i = 0; i < NW; ++i)
             widths[s][i] = (unsigned char)(c->size / 3 + (i * 7 + c->font * 3) % 4 + 1);

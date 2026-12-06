@@ -108,7 +108,7 @@ V_OBJ   = $(patsubst src/%.c,$(1)/%.o,$(V_MAIN) $(OFFICE) src/v/oxnote.c src/v/o
 # the sizes
 define vr_link
 	@mkdir -p $(2)
-	$(CL65) -t none -C $(BUILD)/app-ovl.cfg -Wl -D,__STACKSIZE__=0x400 -m $(2)/cw.map -Ln $(2)/labels.txt \
+	$(CL65) -t none -C $(BUILD)/app-ovl.cfg -Wl -D,__STACKSIZE__=$(if $(4),$(4),0x400) -m $(2)/cw.map -Ln $(2)/labels.txt \
 	    -o $(2)/cw.bin $(1) $(SDK)/lib/veranda.lib
 	python3 -I -B tools/spovl.py $(2) $(SP_OVLS)
 	python3 -I -B $(SDK)/tools/vpack.py --load 0x0801 -o "$(2)/$(VNAME).cvt" cfg/app.hdr \
@@ -153,13 +153,17 @@ $(VDIR)/packed: $(call V_OBJ,$(VDIR)) cfg/app.hdr cfg/icon.pbm cfg/tile.txt $(BU
 	$(call vr_link,$(call V_OBJ,$(VDIR)),$(VDIR),$(V_OVLS))
 	@touch $@
 
+# (W75) the test build's C stack: 896 bytes, not 1,024 (its main RAM was
+# full; tools/gate.sh's sessions used at most 152 bytes of it, measured
+# with the stack filled at the start and scanned at each state, W75)
+V_TSTACK := 0x380
 V_TOBJ  = $(call V_OBJ,$(VDIR)/test) $(VDIR)/test/v/test.o $(VDIR)/test/play.o
 $(VDIR)/test/play.o: tools/play.s
 	@mkdir -p $(dir $@)
 	$(VCC) -c -o $@ $<
 veranda-test: $(VDIR)/test/packed
 $(VDIR)/test/packed: $(V_TOBJ) cfg/app.hdr cfg/icon.pbm cfg/tile.txt $(BUILD)/app-ovl.cfg
-	$(call vr_link,$(V_TOBJ),$(VDIR)/test,$(V_OVLS) $(V_TOVL))
+	$(call vr_link,$(V_TOBJ),$(VDIR)/test,$(V_OVLS) $(V_TOVL),$(V_TSTACK))
 	@touch $@
 
 clean:

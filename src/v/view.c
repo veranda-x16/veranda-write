@@ -256,6 +256,8 @@ void __fastcall__ draw_row(unsigned char i)
                         break;
                     if (c == K_CS) {
                         s = lb[j + 1];
+                        if (x != xs)
+                            x += fl_ic(s);   /* (W75) */
                         fl_rr(s);
                     }
                     j += 3;

@@ -4,6 +4,7 @@
    the text and the cursor are drawn (DECISIONS W43).
 
    Copyright (c) 2026 Marcin Spoczynski. MIT licence (see LICENSE). */
+#include <string.h>
 #include <vrwin.h>
 #include "cwv.h"
 #include "view.h"
@@ -66,6 +67,7 @@ static unsigned int __fastcall__ chars_to(pos_t q, pos_t e)
 void t_status(void)
 {
     char *p = sl;
+    const char *m;
     unsigned int col;
     lt_find(cur);
     pg_arg = lf_i;
@@ -93,12 +95,15 @@ void t_status(void)
        alone: 1.6's "Select in one cell, or all the table" with it ran
        into the menu bar's table after sr, and Veranda drew the bar there) */
     p = sr;
+    m = doc_modified ? "Modified" : "Saved";
     if (status_msg[0])
         p = put_s(p, status_msg);
-    if (p - sr <= (int)sizeof sr - 12) {
+    /* (W75, Veranda V692: after Ctrl+S the message "Saved" and the state
+       "Saved" read "Saved   Saved": the state once when they are the same) */
+    if (p - sr <= (int)sizeof sr - 12 && strcmp(status_msg, m)) {
         if (p != sr)
             p = put_s(p, "   ");
-        p = put_s(p, doc_modified ? "Modified" : "Saved");
+        p = put_s(p, m);
     }
     *p = 0;
     dispBufferOn = ST_WR_FORE | ST_WR_BACK;

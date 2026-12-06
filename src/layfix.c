@@ -152,6 +152,8 @@ void wrap(pos_t p, unsigned char s)
         if (IS_KIND(c)) {
             if (c == K_CS) {
                 s = wr_rb[wr_ri + 1];
+                if (wr_x)
+                    wr_x += fl_ic(s);   /* (W75) */
                 fl_style(s);
                 counted = 0;
             } else if (c == K_PB)

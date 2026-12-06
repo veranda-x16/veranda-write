@@ -17,10 +17,11 @@
 ; Copyright (c) 2026 Marcin Spoczynski. MIT licence (see LICENSE).
 
 .include "x16hw.inc"
-.export _rr_tables, _rr_clear, _rr_run, _rr_blit, _rr_dot
+.export _rr_tables, _rr_clear, _rr_run, _rr_blit, _rr_dot, _fl_ic
 .export _rr_bank, _rr_x, _rr_s, _rr_n, _rr_top, _rr_mode, _rr_fb, _rr_fb2, _rr_split, _rr_fb3, _rr_split2, _rr_fbase, _rr_rowlen, _rr_h, _rr_a, _rr_w
 .export _rr_y, _rr_bt, _rr_bh, _rr_lh, _rr_ylo, _rr_yhi
 .importzp ptr1, ptr2, ptr3, ptr4, tmp1, tmp2, tmp3, tmp4
+.import _fl_last, _sty
 .import _rb_gen                 ; (view.c: counts what the row bank was cleared for, W73)
 
 RB      = $A000                 ; the row buffer
@@ -744,6 +745,36 @@ _rr_dot:
 	bne @r
 	pla
 	sta $00
+	rts
+
+; (W75) fl_ic(n), cw.h's italic correction: fl_last's size / 4 when its
+; style is italic and style n is not, else 0 (here: main RAM, and written
+; small, the test build's main RAM being nearly full; fl_last is a style:
+; the walkers have called fl_style)
+_fl_ic:
+	jsr icf                 ; style n's flags
+	and #2                  ; (SF_ITALIC)
+	bne @no
+	lda _fl_last
+	jsr icf                 ; fl_last's flags, y its size
+	and #2
+	beq @no
+	tya
+	lsr
+	lsr
+	.byte $2C               ; (bit abs: the lda #0 skipped)
+@no:	lda #0
+	ldx #0
+	rts
+icf:	asl                     ; style a's flags, y its size (4 bytes a
+	asl                     ; style: c the index's ninth bit)
+	tax
+	bcs @h
+	ldy _sty+1,x
+	lda _sty+2,x
+	rts
+@h:	ldy _sty+257,x
+	lda _sty+258,x
 	rts
 
 ; the line's rows 0 .. rr_lh - 1 at screen rows rr_y ..: those in rr_ylo

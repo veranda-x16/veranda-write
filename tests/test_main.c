@@ -260,8 +260,11 @@ static void check_lines(const char *what)
         for (j = 0; j < l.len; ++j) {
             c = b[j];
             if (IS_KIND(c)) {
-                if (c == K_CS)
+                if (c == K_CS) {
+                    if (x && (sty[s].flags & ~sty[b[j + 1]].flags & SF_ITALIC))
+                        x += sty[s].size >> 2;   /* (W75: the italic correction) */
                     fl_style(s = b[j + 1]);
+                }
                 j += 2;
                 continue;
             }

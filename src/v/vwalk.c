@@ -38,6 +38,8 @@ unsigned int e_walk(pos_t p0, const struct line *l, unsigned char mode, pos_t t)
                     break;
                 if (c == K_CS) {
                     s = lb[j + 1];
+                    if (x != xs)
+                        x += fl_ic(s);   /* (W75) */
                     fl_style(s);
                 }
                 j += 3;
